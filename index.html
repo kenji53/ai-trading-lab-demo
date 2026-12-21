@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-/rKO6lRMbOZX5JMRxdQ4Q0S+60WNoPTNhciAJNxRhGs=';style-src 'unsafe-inline';base-uri 'none';form-action 'none';connect-src 'none'">
+<meta name=referrer content=no-referrer><title>AI Trading Lab · Market simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#20213a;background:#f4f5fa;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1220px,94%);margin:auto}header{background:#171831;color:#fff}header>div,.row,.group{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.group{justify-content:flex-start;gap:8px}header>div{padding:16px 0}.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:680;letter-spacing:-.6px}.logo svg{width:34px}.tag{border:1px solid #494967;border-radius:6px;color:#cecbff;letter-spacing:1.5px;font-size:10px;padding:4px 8px;margin-left:5px}.lock{font-size:13px;color:#dadbf3}
+button,select{background:white;color:inherit;font:inherit;font-weight:550;border:1px solid #daddec;border-radius:9px;cursor:pointer;padding:10px 14px;transition:background .15s}button:hover,select:hover{background:#f0efff}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ff975e;outline-offset:2px}header button{color:white;background:#2c2e4d;border-color:#484b6d}header button:hover{background:#474969}button.primary{background:#5742dc;border-color:#5742dc;color:white;min-width:98px}button.primary:hover{background:#402dc4}button:disabled{opacity:.5}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px}h2{font-size:17px;letter-spacing:-.35px}small,p,footer{color:#656982;font-size:13px}#intro{margin:25px 0 19px}.modes{background:#e5e6f1;border-radius:11px;padding:4px;gap:2px}.modes button{background:none;border:0;color:#5b607a}.modes .active{color:#4935c5;background:white;box-shadow:0 1px 5px #2520521a}.board{display:grid;grid-template-columns:1.85fr 1fr;gap:17px}article,.tile{background:white;border:1px solid #e1e3ee;border-radius:16px;padding:21px;min-width:0;box-shadow:0 3px 9px #232c5404}#tape{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}.tile{padding:13px 15px;text-align:left;font-weight:400;border-radius:12px}.tile.selected{border-color:#6756ec;box-shadow:0 0 0 1px #6756ec}.tile svg{float:right;width:38%;height:42px;margin-top:8px}.tile b{display:block;font-size:12px;letter-spacing:.7px}.tile strong{font-size:19px}.pos{color:#007858}.neg{color:#be3b51}.amt{font-size:clamp(30px,3.3vw,42px);font-weight:660;letter-spacing:-1.5px;line-height:1.25;margin:4px 0}.eyebrow{font-size:11px;letter-spacing:1.3px;font-weight:650;color:#696c83}.dot{font-size:16px;color:#6951ec}.green{color:#048887}#chart{display:block;margin:15px 0 6px;width:100%}.controls{border-top:1px solid #ececf4;padding-top:15px}.controls input{flex:1;min-width:80px;accent-color:#5944d8;cursor:pointer}.controls button,.controls select{padding:9px 12px}#bots{display:grid;gap:6px;margin:14px 0}#bots button{width:100%;display:grid;grid-template-columns:38px auto 1fr;align-items:center;gap:10px;text-align:left;padding:11px 8px;border:1px solid transparent;font-weight:400}#bots button.picked{border-color:#cfc8ff;background:#f4f2ff}#bots small{display:block;font-size:12px}.right{text-align:right}i{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;font-style:normal;font-size:18px;font-weight:bold}#hint{background:#f4f4fb;border-radius:10px;padding:12px;font-size:13px;line-height:1.55}#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0;background:#20213e;color:white;border-radius:14px;padding:17px 10px}#stats div{padding-left:18px;border-left:1px solid #414363}#stats div:first-child{border:none}#stats small{color:#c6c7df;display:block}#stats b{font-size:21px;letter-spacing:-.5px}.scroll{overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;margin-top:12px}th,td{text-align:right;padding:12px 9px;border-bottom:1px solid #e9eaf2}th{font-size:12px;color:#6a6e85;font-weight:500}td:nth-child(-n+4),th:nth-child(-n+4){text-align:left}footer{padding:22px 0 40px}dialog{width:min(460px,94%);border:none;border-radius:20px;padding:28px;color:inherit}dialog::backdrop{background:#11153499}dialog p{font-size:15px;margin:14px 0}#status{color:#5541c6;font-weight:bold}#more{margin-top:15px}[hidden]{display:none!important}
+@media(max-width:965px){.board{grid-template-columns:100%}#tape{grid-template-columns:repeat(5,165px);overflow-x:auto;padding:3px 2px 9px}#bots{grid-template-columns:1fr 1fr}#stats b{font-size:18px}}
+@media(max-width:600px){header>div{gap:6px}.tag{font-size:9px}.logo{font-size:18px}header button{padding:8px}.lock{font-size:12px}#intro{margin:15px 0 12px}.modes{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%}.modes button{padding:11px 3px;font-size:13px}article{padding:14px}.controls{gap:5px}.controls input{order:-1;flex-basis:100%}#bots{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr;gap:13px}#stats div{border:none;padding-left:8px}#tape{grid-template-columns:repeat(5,146px);margin:10px 0}.tile{padding:10px}.tile strong{font-size:16px}button,select{padding:10px;font-size:13px}.board{gap:12px}#lead{gap:7px}.row{gap:8px}}
+</style></head>
+<body><header><div><div class=logo><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#a69aff"/><path d="M6 25 15 8h5l-9 17zm9 0 7-13 8 13h-6l-2-4-2 4z" fill="#171831"/></svg>AI Trading Lab <span class=tag>DEMO</span></div><div class=group><span class=lock>Fictional data · Real orders locked</span><button id=help>How it works</button></div></div></header>
+<main>
+<section id=intro class=row><div><h1>Market simulator</h1><p>Five demo bots share $100,000 in virtual funds.</p></div><div class="group modes" id=modes><button>Long-term</button><button>Short-term</button><button>Day trading</button></div></section>
+<div class=row><div class=group><select aria-label="Market scenario" id=scene><option>Mixed market</option><option>Rising market</option><option>Market sell-off</option></select><button id=reset>↺ Reset</button></div><div><span id=status></span>　<span id=stamp></span></div></div>
+<div id=tape></div>
+<div class=board>
+<article><div class=row id=lead><div><div id=heading class=eyebrow></div><div id=value class=amt></div><div id=change></div></div><button id=switch>Hide benchmark</button></div>
+<svg id=chart role=img aria-label="Portfolio and fictional benchmark"></svg><div class=row style="margin-bottom:14px"><small id=key></small><small id=interval></small></div>
+<div class="row controls"><button id=play class=primary></button><button id=step>Step</button><input aria-label="Simulation timeline" id=seek type=range min=0><select id=speed aria-label="Playback speed"><option value=1800>0.5×</option><option selected value=900>1×</option><option value=300>3×</option><option value=90>10×</option></select></div></article>
+<article><div class=row><h2>Bot activity</h2><span class=eyebrow>NET P&amp;L</span></div><div id=bots></div><div id=hint></div></article>
+</div>
+<div id=stats></div>
+<article><div class=row><div><h2>Trade journal</h2><p id=count></p></div><div class=group><select id=filter aria-label="Filter bot"><option>All bots</option></select><button id=save>Export CSV ↓</button></div></div><div id=ledger class=scroll></div><button id=more>Show more</button></article>
+<footer>Educational simulation · All instruments, prices and trades are fictional. Results do not represent the performance of any real trading system. Reloading resets the demo.</footer>
+</main>
+<dialog id=guide><h2>Explore the simulator</h2><p>Choose a market and time horizon. Each bot starts with $20,000 and trades one invented asset on a preset schedule. Each mode starts a separate simulation. Reset returns to the first bar.</p><p>Tap a symbol to chart its price or a bot to inspect its position and filter trades. Drag the timeline to revisit a decision. The demo opens partway through a run.</p><p>The benchmark splits $100,000 equally across the five assets beginning at the second mark and holds them. Both sides pay a fictional 0.05% fee on each fill. No taxes, interest or slippage are modeled.</p><p>No account, live feed or real orders. The simulator runs in this tab and sends no trading data anywhere.</p><button class=primary id=close>Got it</button></dialog>
+<script>
+const el=id=>document.getElementById(id),cash=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'}),pct=v=>(100*v).toFixed(2)+'%',paint=v=>v<0?'neg':'pos',sign=v=>v>0?'+':'',sum=a=>a.reduce((s,x)=>s+x,0)
+const names=['Orbit','Reef','Flare','Lumen','Grove'],codes=['XQ-A','XQ-B','XQ-C','XQ-D','XQ-E'],icons=['◉','≈','↗','✦','⌁'],inks=['#5d42cb','#007563','#b85024','#2861ae','#9b387a'],bg=['#ede8ff','#d5f8eb','#ffeadb','#e0edff','#fce4f6']
+let mode=1,index=50,bot=-1,symbol=-1,compare=true,active=!matchMedia('(prefers-reduced-motion: reduce)').matches,frames=[],limit=8,handle
+const label=t=>mode===2?String(9+Math.floor((30+t*5)/60)).padStart(2,'0')+':'+String((30+t*5)%60).padStart(2,'0'):(mode?'Day ':'Week ')+(t+1)
+function build(){
+ frames=[]
+ const scenario=el('scene').selectedIndex,period=[120,160,78][mode],cost=.0005
+ let seed=39174+mode*907,random=()=>((seed=1664525*seed+1013904223>>>0)/4294967296-.5)
+ let balance=names.map(()=>20000),qty=names.map(()=>0),prices=[83,151,58,214,120],basis=prices.slice(),orders=[],fees=0,peak=100000
+ let basket=[]
+ for(let t=0;t<period;t++){
+  let shock=random(),final=t===period-1
+  prices=prices.map((v,k)=>{
+   let drift=[.0005,.003,-.004][scenario]+.004*Math.sin(t/8)+.003*Math.sin(t/6+k)
+   return t?Math.round(100*v*(1+[1.8,1,.32][mode]*(drift+shock*.022+random()*.032)))/100:v
+  })
+  if(t===1)basket=prices.map(p=>20000/(p*(1+cost)))
+  let state=names.map((name,k)=>{
+   let p=prices[k],cycle=[24,14,10][mode]+k*2,phase=(t-1+k*3)%cycle
+   let enter=t>0&&phase===0&&!final,exit=phase===Math.floor(cycle*(.48+.08*k))||final
+   if((enter&&!qty[k])||(exit&&qty[k])){
+    let q=enter?Math.floor(balance[k]*.87/p):qty[k],f=p*q*cost
+    fees+=f;balance[k]+=p*q*(enter?-1:1)-f
+    if(enter)basis[k]=p*(1+cost)
+    qty[k]=enter?q:0
+    orders.unshift({t,k,action:enter?'BUY':'SELL',q,p,f,net:enter?null:q*(p-basis[k])-f,why:enter?'Scheduled entry':final?'End of run':'Scheduled exit'})
+   }
+   return {name,q:qty[k],cash:balance[k],value:balance[k]+qty[k]*p,cycle,phase}
+  })
+  let value=sum(state.map(z=>z.value));peak=Math.max(peak,value)
+  frames.push({state,value,peak,prices,orders:orders.slice(),fees,ref:t===0?100000:sum(basket.map((q,i)=>q*prices[i]))})
+ }
+ el('seek').max=period-1
+}
+function graph(values,w,h,mini=false){
+ let all=values.flat(),low=Math.min(...all),high=Math.max(...all),span=(high-low)||1
+ let l=mini?1:57,r=w-(mini?1:10),u=mini?3:15,d=h-(mini?3:28),last=values[0].length-1
+ let X=i=>l+i*(r-l)/Math.max(1,last),Y=v=>d-(v-low)/span*(d-u)
+ let s=''
+ if(!mini){
+ s='<defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7257ec" stop-opacity=".24"/><stop offset="1" stop-color="#7558ec" stop-opacity=".01"/></linearGradient></defs>'
+ for(let i=0;i<5;i++){let v=low+span*i/4,y=Y(v);s+='<path d="M'+l+' '+y+'H'+r+'" stroke="#e5e8f3"/><text x="0" y="'+(y+4)+'" font-size="11" fill="#686c86">'+(symbol<0?(v/1000).toFixed(1)+'k':v.toFixed(2))+'</text>'}
+ for(let i of [...new Set([0,Math.round(last/2),last])])s+='<text text-anchor="'+(i===0?'start':i===last?'end':'middle')+'" x="'+X(i)+'" y="'+(h-5)+'" fill="#676d85" font-size="11">'+label(i)+'</text>'
+ }
+ values.forEach((line,k)=>{
+ let color=mini?(line.at(-1)>=line[0]?'#00846a':'#dc5367'):k?'#12938b':'#6045e6',points=line.map((v,i)=>X(i)+','+Y(v)).join(' ')
+ if(!k&&!mini)s+='<polygon points="'+l+','+d+' '+points+' '+X(last)+','+d+'" fill="url(#wash)"/>'
+ s+='<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="'+(mini?2:k?1.7:2.8)+'" '+(k?'stroke-dasharray="5 4"':'')+'/><circle cx="'+X(last)+'" cy="'+Y(line.at(-1))+'" r="'+(mini?1:4)+'" fill="'+color+'"/>'
+ })
+ return s
+}
+function filtered(){return frames[index].orders.filter(z=>bot<0||z.k===bot)}
+function render(){
+ let f=frames[index],seq=frames.slice(0,index+1),end=index===frames.length-1
+ el('stamp').textContent=label(index)+' / '+label(frames.length-1)
+ el('status').textContent=end?'Complete':active?'● Simulating':'Ⅱ Paused'
+ el('seek').value=index;el('play').textContent=end?'Restart':active?'Ⅱ Pause':'Play';el('step').disabled=end
+ ;[...el('modes').children].forEach((a,k)=>{a.className=k===mode?'active':'';a.setAttribute('aria-pressed',k===mode)})
+ f.prices.forEach((p,k)=>{
+ let a=seq.slice(-20).map(x=>x.prices[k]),ret=p/(a.at(-2)||p)-1,btn=el('tape').children[k];btn.className='tile'+(symbol===k?' selected':'')
+ btn.innerHTML='<svg viewBox="0 0 80 42" aria-hidden="true">'+graph([a],80,42,true)+'</svg><b>'+codes[k]+'</b><strong>'+cash(p)+'</strong><small class="'+paint(ret)+'"> '+sign(ret)+pct(ret)+'</small>'
+ })
+ let val=symbol<0?f.value:f.prices[symbol],start=symbol<0?100000:frames[0].prices[symbol],diff=val-start
+ el('heading').textContent=symbol<0?'Portfolio value':codes[symbol]+' · Fictional price'
+ el('value').textContent=cash(val)
+ el('change').innerHTML='<b class="'+paint(diff)+'">'+sign(diff)+cash(diff)+' ('+sign(diff)+pct(diff/start)+')</b> <small>since start</small>'
+ el('switch').textContent=symbol>=0?'Back to portfolio':compare?'Hide benchmark':'Show benchmark'
+ let lines=[seq.map(z=>symbol<0?z.value:z.prices[symbol])]
+ if(symbol<0&&compare)lines.push(seq.map(z=>z.ref))
+ let w=Math.max(280,el('chart').clientWidth),h=w<450?185:240
+ el('chart').setAttribute('viewBox','0 0 '+w+' '+h);el('chart').innerHTML=graph(lines,w,h)
+ el('chart').setAttribute('aria-label',el('heading').textContent+' '+cash(val))
+ el('key').innerHTML='<span class=dot>●</span> '+(symbol>=0?codes[symbol]:'Five bots')+(lines.length===2?'　<span class=green>┅</span> Buy & hold '+cash(f.ref):'')
+ el('interval').textContent=['Weekly','Daily','5 min'][mode]+' · USD'
+ f.state.forEach((z,k)=>{
+ let pnl=z.value-20000,b=el('bots').children[k];b.className=k===bot?'picked':''
+ b.innerHTML='<i style="color:'+inks[k]+';background:'+bg[k]+'">'+icons[k]+'</i><span><strong>'+z.name+'</strong><small>'+codes[k]+' · '+(z.q?z.q+' units':'Cash')+'</small></span><span class="right '+paint(pnl)+'">'+sign(pnl)+cash(pnl)+'</span>'
+ })
+ el('hint').textContent=bot<0?'Select a bot to see its balance and filter the journal. Each starts with $20,000.':names[bot]+' · '+cash(f.state[bot].value)+' equity · '+cash(f.state[bot].cash)+' cash. Scheduled every '+f.state[bot].cycle+' bars. Select again to clear.'
+ let c=sum(f.state.map(z=>z.cash))
+ el('stats').innerHTML=[['Available cash',cash(c)],['Invested',pct(1-c/f.value)],['Drawdown',pct(1-f.value/f.peak)],['Fees paid',cash(f.fees)]].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')
+ let rows=filtered()
+ el('filter').selectedIndex=bot+1
+ el('count').textContent=rows.length+' simulated fills · newest first'
+ el('more').hidden=rows.length<=limit
+ el('ledger').innerHTML=rows.length?'<table><thead><tr>'+['Mark','Bot','Action','Asset','Units','Price','Fee','Exit P&L','Reason'].map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(0,limit).map(z=>'<tr>'+[label(z.t),names[z.k],'<b class="'+(z.action==='BUY'?'pos':'neg')+'">'+z.action+'</b>',codes[z.k],z.q,cash(z.p),cash(z.f),z.net===null?'—':cash(z.net),z.why].map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>No simulated trades yet.</p>'
+}
+function schedule(){clearInterval(handle);render();if(active)handle=setInterval(()=>{if(!document.hidden&&!el('guide').open){index++;if(index>=frames.length-1){active=false;clearInterval(handle)}render()}},+el('speed').value)}
+function pick(k){bot=k;limit=8;render()}
+names.forEach((name,k)=>{
+ let b=document.createElement('button'),a=document.createElement('button')
+ b.onclick=()=>pick(bot===k?-1:k);a.onclick=()=>{symbol=symbol===k?-1:k;render()}
+ el('bots').append(b);el('tape').append(a);el('filter').add(new Option(name))
+})
+function restart(){bot=symbol=-1;limit=8;index=0;active=false;build();schedule()}
+;[...el('modes').children].forEach((b,k)=>b.onclick=()=>{if(k===mode)return;mode=k;restart()})
+el('filter').onchange=()=>pick(el('filter').selectedIndex-1)
+el('switch').onclick=()=>{if(symbol>=0)symbol=-1;else compare=!compare;render()}
+el('seek').oninput=()=>{index=+el('seek').value;active=false;schedule()}
+el('reset').onclick=restart;el('scene').onchange=restart
+el('play').onclick=()=>{if(index===frames.length-1)index=0;active=!active;schedule()}
+el('step').onclick=()=>{active=false;index=Math.min(frames.length-1,index+1);schedule()}
+el('speed').onchange=schedule
+el('more').onclick=()=>{limit+=20;render()}
+el('help').onclick=()=>el('guide').showModal();el('close').onclick=()=>el('guide').close()
+el('save').onclick=()=>{
+ let lines=['fictional_mark,bot,asset,action,units,USD,fee_USD,net_exit_USD,reason',...filtered().map(z=>[label(z.t),names[z.k],codes[z.k],z.action,z.q,z.p,z.f.toFixed(4),z.net?.toFixed(4)??'',z.why].join(','))]
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download='fictional-'+['long','short','day'][mode]+'-'+el('scene').selectedIndex+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+window.onresize=render;build();schedule()
+</script></body></html>
